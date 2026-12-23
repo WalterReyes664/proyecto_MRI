@@ -1,0 +1,133 @@
+@import "@fontsource/material-icons/400.css";
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/600.css";
+:root {
+  --bg: #eff4f8;
+  --card: #fff;
+  --ink: #142e45;
+  --line: #dce5ed;
+  --muted: #526a80;
+  --accent: #006e73;
+  --red: #b7283c;
+  --green: #08754b;
+  --amber: #995800;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0d1b29;
+  --card: #172b3e;
+  --ink: #eef5fc;
+  --line: #324a60;
+  --muted: #b0c3d2;
+  --accent: #6de1d5;
+  --red: #ff93a5;
+  --green: #69dbad;
+  --amber: #ffcd76;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.5 Montserrat,
+    Arial,
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+.material-icons {
+  font: normal 20px/1 "Material Icons";
+  font-feature-settings: "liga";
+  vertical-align: middle;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 10px;
+}
+h1 {
+  font-size: 28px;
+}
+h2 {
+  font-size: 18px;
+}
+small,
+.small,
+.muted {
+  color: var(--muted);
+}
+small {
+  display: block;
+  font-size: 12px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 8px;
+  padding: 9px 12px;
+  max-width: 100%;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(0.94);
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary {
+  background: #08696c;
+  color: white;
+  border-color: transparent;
+  font-weight: 600;
+}
+label {
+  display: block;
+  font-size: 13px;
+  margin: 10px 0;
+}
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+input[type="checkbox"] {
+  width: auto;
+}
+code {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+details {
+  margin: 12px 0;
+}
+summary {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid #38a7ba;
+  outline-offset: 2px;
+}
