@@ -1,6 +1,6 @@
 {
   "name": "registro-mri-desktop",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "FEMSA Salud - MRI · Registro local de incidentes",
   "author": "Equipo MRI",
@@ -28,7 +28,7 @@
       "output": "release"
     },
     "files": [
-      "desktop/{files,main,preload,reports,schema,security,store}.cjs",
+      "desktop/{exchange,files,main,preload,reports,schema,security,store}.cjs",
       "frontend/dist/registro-mri/browser/**/*",
       "package.json"
     ],

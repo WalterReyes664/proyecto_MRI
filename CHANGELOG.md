@@ -1,3 +1,7 @@
+# 2.1.0
+
+Expedientes cifrados por registro, consulta sin restaurar bases, descarga de originales y PDF con anexos visuales y trazabilidad de pruebas.
+
 # 2.0.0
 
 - Aplicación de escritorio autónoma con autenticación local, control de roles, SQLite y archivos protegidos por el perfil de Windows.

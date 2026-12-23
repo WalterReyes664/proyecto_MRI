@@ -1,6 +1,6 @@
 # Desarrollo en Visual Studio Code
 
-Abra la carpeta ProyectoMRIFEMSA de Documentos en Archivo → Abrir carpeta. Use Node.js 24 x64 con npm y Git. Angular Language Service y el depurador JavaScript de VS Code son útiles. La versión de Node comprobada fue 24.22.3.
+Abra la carpeta ProyectoMRIFEMSA del Escritorio local en Archivo → Abrir carpeta. Use Node.js 24 x64 con npm y Git. Angular Language Service y el depurador JavaScript de VS Code son útiles. La versión de Node comprobada fue 24.22.3.
 
 Una vez disponible en un repositorio privado autorizado, clone con `git clone --single-branch --branch feature/mri-desktop-local-v2 URL_PRIVADA ProyectoMRIFEMSA`. En la copia local compruebe `git branch --show-current`. La rama de trabajo es feature/mri-desktop-local-v2.
 

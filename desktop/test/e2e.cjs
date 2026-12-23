@@ -9,10 +9,12 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mri-e2e-")),
   out = path.resolve("artifacts");
 fs.mkdirSync(out, { recursive: true });
 (async () => {
-  for (let cycle = 0; cycle < 2; cycle++) {
+  let folder,secret;
+ const receiver=fs.mkdtempSync(path.join(os.tmpdir(),'mri-recibe-'));
+ for (let cycle = 0; cycle < 3; cycle++) {
     const app = await _electron.launch({
       args: [process.cwd()],
-      env: { ...process.env, MRI_TEST_DATA: dir },
+      env: { ...process.env, MRI_TEST_DATA: cycle===2?receiver:dir },
       timeout: 90000,
     });
     try {
@@ -23,7 +25,7 @@ fs.mkdirSync(out, { recursive: true });
       await p.locator("[name=password]").waitFor();
       const btn = (t) =>
         p.getByRole("button", { name: t, exact: true }).first().click();
-      if (!cycle) {
+      if (cycle!==1) {
         await p.screenshot({ path: out + "/inicio.png" });
         await p.fill("[name=password]", password);
         await p.fill("[name=repeat]", password);
@@ -33,6 +35,14 @@ fs.mkdirSync(out, { recursive: true });
       await p.fill("[name=password]", password);
       await btn("Ingresar");
       await p.locator(".metrics").waitFor();
+      if(cycle===2){
+ assert.equal(await p.locator('.metric strong').first().innerText(),'0');
+ await p.locator('aside [title=Reportes]').click();
+ await app.evaluate(({dialog},folder)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[folder]})},folder);
+ await p.locator('.report-panel input[type=password]').fill(crypto.randomUUID());await btn('Abrir carpeta recibida');await p.getByText(/Contraseña incorrecta o expediente dañado/).waitFor();
+ await p.locator('.report-panel input[type=password]').fill(secret);await btn('Abrir carpeta recibida');await p.getByText(/Guardar prueba · INC-/).waitFor();
+ await btn('Cerrar expediente');await p.locator('aside [title=Dashboard]').click();await p.locator('.metrics').waitFor();
+ assert.equal(await p.locator('.metric strong').first().innerText(),'0');console.log('Perfil receptor separado, clave incorrecta rechazada y consulta sin sobrescritura OK');continue}
       if (cycle) {
         assert.equal(
           await p.locator(".metric strong").first().innerText(),
@@ -74,11 +84,53 @@ fs.mkdirSync(out, { recursive: true });
           filePath: out + "/" + o.defaultPath,
         });
       }, out);
+      await app.evaluate(({ dialog }, out) => {
+        dialog.showOpenDialog = async () => ({
+          canceled: false,
+          filePaths: [out + "/eventos.png"],
+        });
+      }, out);
+      await p
+        .locator(".drawer .tabs")
+        .getByText("Evidencias", { exact: true })
+        .click();
+      await btn("Seleccionar y adjuntar archivo");
+      await p.locator(".evidence-item").waitFor();
+      await btn("Compartir expediente");
+      secret = crypto.randomUUID();
+      await p.locator(".drawer input[type=password]").first().fill(secret);
+      await p.locator(".drawer input[type=password]").last().fill(secret);
+      await app.evaluate(({ dialog }, out) => {
+        dialog.showOpenDialog = async () => ({
+          canceled: false,
+          filePaths: [out],
+        });
+      }, out);
+      await btn("Crear carpeta cifrada");
+      await p.locator(".drawer .guidance code").waitFor();
+      folder = await p.locator(".drawer .guidance code").innerText();
+      await p
+        .locator(".drawer .tabs")
+        .getByText("Timeline", { exact: true })
+        .click();
       await btn("Informe PDF");
       await p.getByText(/Informe PDF guardado/).waitFor({ timeout: 18000 });
       await btn("Timeline Excel");
       await p.getByText(/Informe XLSX guardado/).waitFor();
       await btn("Cerrar detalle");
+      await p.locator("aside [title=Reportes]").click();
+      await app.evaluate(({ dialog }, folder) => {
+        dialog.showOpenDialog = async () => ({
+          canceled: false,
+          filePaths: [folder],
+        });
+      }, folder);
+      await p.locator(".report-panel input[type=password]").fill(secret);
+      await btn("Abrir carpeta recibida");
+      await btn("Guardar PDF del expediente");
+      await p.getByText(/Copia guardada/).waitFor();
+      await btn("Cerrar expediente");
+      console.log("Expediente cifrado, adjunto verificado y PDF receptor OK");
       await p.locator("aside [title=Dashboard]").click();
       await p.locator(".metrics").waitFor();
       for (const width of [1366, 1920]) {

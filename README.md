@@ -1,4 +1,4 @@
-# Registro MRI 2.0 · FEMSA Salud - MRI
+# Registro MRI 2.1 · FEMSA Salud - MRI
 
 Aplicación local de Windows x64 para registrar, investigar y documentar incidentes. Los datos de cada perfil son independientes.
 
@@ -9,3 +9,5 @@ Aplicación local de Windows x64 para registrar, investigar y documentar inciden
 5. En Configuración cree una copia cifrada antes de actualizar.
 
 Consulte [instalación](docs/INSTALACION.md), [uso](docs/MANUAL-USUARIO.md), [respaldos](docs/RESPALDO-Y-RESTAURACION.md), [seguridad](docs/SEGURIDAD.md), [desarrollo](docs/DESARROLLO-VSCODE.md), [arquitectura](docs/ARQUITECTURA.md), [datos](docs/BASE-DE-DATOS.md), [pruebas](docs/PRUEBAS.md), [actualizaciones](docs/ACTUALIZACIONES.md) y [estado](docs/ESTADO-PROYECTO.md).
+
+[Compartir expedientes y pruebas sin sustituir registros](COMPARTIR-REGISTROS.md)

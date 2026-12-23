@@ -1,6 +1,6 @@
 # Instalación en Windows x64
 
-1. En Documentos abra ProyectoMRIFEMSA. Para probar con doble clic elija RegistroMRI-Portable.exe. La extracción inicial puede tardar. Para uso diario ejecute RegistroMRI-Setup.exe y siga el asistente por usuario.
+1. Abra ProyectoMRIFEMSA desde el acceso del Escritorio. Para probar con doble clic elija RegistroMRI-Portable.exe. La extracción inicial puede tardar. Para uso diario ejecute RegistroMRI-Setup.exe y siga el asistente por usuario.
 2. Abra Registro MRI desde Inicio o el acceso directo. Ambas opciones utilizan la misma carpeta del perfil de Windows. Cierre una antes de abrir la otra.
 3. Configure walter.reyes con al menos 12 caracteres. Guarde el código privado que aparece una sola vez y confirme. Inicie sesión con la contraseña elegida.
 4. Cree un evento, anote su código y cierre. Desconecte Internet, abra de nuevo y busque ese código.

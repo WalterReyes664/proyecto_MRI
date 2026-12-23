@@ -63,6 +63,7 @@ function openStore() {
   return new Store(dataDir, key);
 }
 function endSession(reason = "CIERRE_SESION") {
+  require("./exchange.cjs").clear();
   if (user) {
     store.audit(user, reason);
     user = null;
@@ -229,6 +230,17 @@ async function handle(action, arg = {}) {
     );
     return { verified: true };
   }
+  if (action === "shareCase")
+    return require("./exchange.cjs").share(store, actor, arg, win, current);
+  if (["openCase", "closeCase", "saveProof", "casePdf"].includes(action))
+    return require("./exchange.cjs").view(
+      store,
+      actor,
+      action,
+      arg,
+      win,
+      current,
+    );
   if (action === "export") {
     const { exportReport } = require("./reports.cjs");
     return exportReport(store, actor, arg, win);

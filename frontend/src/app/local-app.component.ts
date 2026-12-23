@@ -84,6 +84,9 @@ export class LocalAppComponent implements OnInit {
         this.user = null;
         this.edit = null;
         this.detail = null;
+        this.received = null;
+        this.sharing = false;
+        this.transferPassword = this.confirmTransfer = this.sharedPath = "";
         this.userEdit = null;
         this.userPassword =
           this.currentPassword =
@@ -498,6 +501,8 @@ export class LocalAppComponent implements OnInit {
     this.discard();
   }
   async openDetail(r: any, kind = this.section) {
+    this.sharing = false;
+    this.sharedPath = this.transferPassword = this.confirmTransfer = "";
     this.detail = r;
     this.detailKind = kind;
     this.detailTab = "Resumen";
@@ -610,6 +615,35 @@ export class LocalAppComponent implements OnInit {
           action === "verifyEvidence"
             ? "Integridad verificada."
             : "Copia de evidencia exportada.";
+    });
+  }
+  received: any = null;
+  sharing = false;
+  transferPassword = "";
+  confirmTransfer = "";
+  sharedPath = "";
+  async exchange(action: string, index?: number) {
+    await this.run(async () => {
+      if (
+        action === "shareCase" &&
+        this.transferPassword !== this.confirmTransfer
+      )
+        throw Error("Las contraseñas de intercambio deben coincidir.");
+      const r = await this.call(action, {
+        kind: this.detailKind,
+        id: this.detail?.id,
+        password: this.transferPassword,
+        index,
+      });
+      if (r.canceled) return;
+      this.transferPassword = this.confirmTransfer = "";
+      if (action === "shareCase") {
+        this.sharedPath = r.dir;
+        this.sharing = false;
+      } else if (action === "openCase") {
+        this.received = r;
+      } else if (action === "closeCase") this.received = null;
+      else this.notice = "Copia guardada.";
     });
   }
   async export(

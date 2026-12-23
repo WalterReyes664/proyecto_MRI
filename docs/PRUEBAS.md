@@ -8,3 +8,7 @@ Pruebas realizadas en Windows x64 con datos ficticios en perfiles temporales. La
 - Se revisaron capturas de 1366 × 768 y 1920 × 1080, el formulario y el Timeline. Se renderizaron y revisaron las tres páginas del PDF de ejemplo. Se reabrió el XLSX de prueba con seis filas, incluida la fila del hito.
 
 Pendientes de validación externa o ampliada siguen la actualización entre versiones diferentes del esquema, el reinicio físico de Windows, Windows 10, todas las escalas de pantalla, la rotación automática durante varios días, archivos de gran volumen y el traslado entre dos equipos físicos. La simulación sin red del renderer no equivale a desconectar físicamente el equipo. No se acreditó certificación de seguridad ni se firmaron los binarios.
+
+## 2.1.0
+
+Prueba de escritorio con datos ficticios, adjunto PNG, exportación cifrada por caso, apertura de la carpeta en modo de consulta y generación de PDF en ambos extremos. Comprobar en un segundo equipo autorizado antes de la distribución operativa.

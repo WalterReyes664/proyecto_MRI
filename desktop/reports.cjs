@@ -21,7 +21,7 @@ function date(v) {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).format(new Date(v));
+  }).format(new Date(v)).replaceAll("-", "/");
 }
 function display(store, f, v) {
   if (v === true) return "Sí";
@@ -90,6 +90,21 @@ function reportData(store, user, arg) {
     );
   if (arg.id) {
     const r = rows[0];
+    if (arg.format === "pdf") {
+      const result = require("./exchange.cjs").complete(
+        store,
+        user,
+        r,
+        display,
+        date,
+      );
+      for (const a of result.attachments)
+        if (/\.(png|jpe?g|webp)$/i.test(a.name))
+          a.content = require("./files.cjs")
+            .readEvidence(store, user, a.id)
+            .bytes.toString("base64");
+      return result;
+    }
     for (const group of [
       ...new Set(modules[kind].fields.map((f) => f.group || "General")),
     ])
@@ -218,7 +233,7 @@ function reportHtml(data, filters) {
             .join("")
         );
       return (
-        "<h2>" +
+        ((s.title.startsWith("Evidencia ·")||s.title.startsWith("Timeline ·"))?"<section class=compact>":"<section>")+"<h2>" +
         esc(s.title) +
         "</h2><table><thead><tr>" +
         s.columns.map((c) => "<th>" + esc(c) + "</th>").join("") +
@@ -235,21 +250,24 @@ function reportHtml(data, filters) {
           : '<tr><td colspan="' +
             s.columns.length +
             '">Sin registros para este filtro.</td></tr>') +
-        "</tbody></table>"
+        "</tbody></table></section>"
       );
     })
     .join("");
   return (
-    '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;"><style>@page{size:A4;margin:18mm 14mm 20mm}body{font:10pt Arial,sans-serif;color:#17283c}header{border-bottom:3px solid #166b86;padding-bottom:14px}h1{font-size:22pt;line-height:1.2}h2{font-size:14pt;margin-top:24px;break-after:avoid}h3{font-size:12pt}small{color:#516477}table{border-collapse:collapse;width:100%;table-layout:fixed}th{background:#16374f;color:white;text-align:left}th,td{padding:8px;border:1px solid #d6dfe5;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}tr{break-inside:avoid}thead{display:table-header-group}td:first-child{font-weight:600}dl{display:grid;grid-template-columns:30% 70%;border:1px solid #d6dfe5}dt,dd{margin:0;padding:7px;border-bottom:1px solid #e5eaf0;white-space:pre-wrap;overflow-wrap:anywhere}dt{font-weight:bold;background:#f1f5f8}.record{margin-bottom:24px}p{overflow-wrap:anywhere}</style></head><body><header><strong>FEMSA Salud - MRI</strong><h1>' +
+    '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; img-src data:; style-src &#39;unsafe-inline&#39;"><style>@page{size:A4;margin:18mm 14mm 20mm}body{font:10pt Arial,sans-serif;color:#17283c}header{border-bottom:3px solid #166b86;padding-bottom:14px}h1,h2{overflow-wrap:anywhere}h1{font-size:19pt;line-height:1.2}h2{font-size:14pt;margin-top:24px;break-after:avoid}h3{font-size:12pt}small{color:#516477}table{border-collapse:collapse;width:100%;table-layout:fixed}th{background:#16374f;color:white;text-align:left}th,td{padding:8px;border:1px solid #d6dfe5;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}tr,.compact{break-inside:avoid}.compact th,.compact td{padding:5px 8px}thead{display:table-header-group}td:first-child{font-weight:600}th:first-child:nth-last-child(2){width:30%}dl{display:grid;grid-template-columns:30% 70%;border:1px solid #d6dfe5}dt,dd{margin:0;padding:7px;border-bottom:1px solid #e5eaf0;white-space:pre-wrap;overflow-wrap:anywhere}dt{font-weight:bold;background:#f1f5f8}.record{margin-bottom:24px}p{overflow-wrap:anywhere}</style></head><body><header><strong>FEMSA Salud - MRI</strong><h1>' +
     esc(data.title) +
     "</h1><small>Generado " +
     esc(date(new Date().toISOString())) +
-    " · Zona de presentación: America/Santiago</small><p>Filtros: " +
+    " · Zona de presentación: America/Santiago</small><p>" +
     esc(
       Object.entries(filters || {})
         .filter(([, v]) => v)
         .map(([k, v]) => k + ": " + v)
-        .join(" · ") || "Todos los registros autorizados",
+        .join(" · ") ||
+        (data.attachments
+          ? "Expediente individual con evidencias verificadas"
+          : "Todos los registros autorizados"),
     ) +
     "</p></header>" +
     tables +
@@ -271,6 +289,39 @@ async function pdf(data, filters) {
       "data:text/html;charset=utf-8," +
         encodeURIComponent(reportHtml(data, filters)),
     );
+    for (const a of data.attachments || []) {
+      if (!a.content || !/\.(png|jpe?g|webp)$/i.test(a.name)) continue;
+      const img = require("electron").nativeImage.createFromBuffer(
+        Buffer.from(a.content, "base64"),
+      );
+      if (img.isEmpty()) continue;
+      const size = img.getSize(),
+        scale = Math.min(1, 1400 / size.width, 1700 / size.height);
+      const url = img
+        .resize({ width: Math.max(1, Math.round(size.width * scale)) })
+        .toDataURL();
+      await view.webContents.executeJavaScript(
+        "(" +
+          function (src, caption) {
+            const block = document.createElement("section");
+            block.style.breakInside = "avoid";
+            const title = document.createElement("h2");
+            title.textContent = "Anexo visual · " + caption;
+            const image = document.createElement("img");
+            image.style.cssText =
+              "display:block;max-width:100%;max-height:205mm;margin:auto";
+            image.src = src;
+            block.append(title, image);
+            document.body.append(block);
+            return image.decode();
+          }.toString() +
+          ")(" +
+          JSON.stringify(url) +
+          "," +
+          JSON.stringify(a.caption) +
+          ")",
+      );
+    }
     return await view.webContents.printToPDF({
       printBackground: true,
       preferCSSPageSize: true,
@@ -374,7 +425,7 @@ async function exportReport(store, user, arg, win) {
     title: "Guardar informe " + arg.format.toUpperCase(),
     defaultPath:
       "MRI-" +
-      arg.kind +
+      (arg.id ? store.get(user, arg.kind, arg.id).code : arg.kind) +
       "-" +
       new Date().toISOString().slice(0, 10) +
       "." +
