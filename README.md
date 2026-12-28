@@ -6,9 +6,9 @@ Aplicación de escritorio para Windows x64. Las cuentas, registros y evidencias 
 
 | Archivo | Para qué sirve |
 | --- | --- |
-| [RegistroMRI-Setup.exe](../../releases/download/v2.4.0/RegistroMRI-Setup.exe) | Instalar la aplicación y abrirla desde Inicio |
-| [RegistroMRI-Portable.exe](../../releases/download/v2.4.0/RegistroMRI-Portable.exe) | Ejecutar sin instalar |
-| [SHA256SUMS.txt](../../releases/download/v2.4.0/SHA256SUMS.txt) | Verificar la integridad de las descargas |
+| [RegistroMRI-Setup.exe](../../../releases/download/v2.4.0/RegistroMRI-Setup.exe) | Instalar la aplicación y abrirla desde Inicio |
+| [RegistroMRI-Portable.exe](../../../releases/download/v2.4.0/RegistroMRI-Portable.exe) | Ejecutar sin instalar |
+| [SHA256SUMS.txt](../../../releases/download/v2.4.0/SHA256SUMS.txt) | Verificar la integridad de las descargas |
 
 En GitHub también puede abrir **Releases → Registro MRI 2.4.0 → Assets**. Descargue solo una de las dos ediciones. **Code → Download ZIP** y **Source code** contienen los archivos de desarrollo y no incluyen los ejecutables.
 
@@ -45,37 +45,6 @@ En GitHub también puede abrir **Releases → Registro MRI 2.4.0 → Assets**. D
 - Para enviar una copia a otra persona autorizada, pulse **Compartir expediente** y elija una contraseña de intercambio. Entregue la carpeta creada y comunique la contraseña por separado. En el equipo receptor abra **Reportes → Abrir carpeta recibida**. Esta consulta no altera la base local. Para comunicar cambios genere una nueva copia. [Guía de intercambio](COMPARTIR-REGISTROS.md).
 - Los registros activos están en `%LOCALAPPDATA%\RegistroMRI\data`. No distribuya esa carpeta. Para recuperar una instalación completa use **Configuración → Crear respaldo** y guarde el archivo .mribak y su contraseña por separado. Restaurar reemplaza los registros y cuentas locales. [Pasos de recuperación](docs/RESPALDO-Y-RESTAURACION.md).
 
-## Desarrollo y verificación local
+## Documentación
 
-Abra en VS Code la carpeta que contiene package.json y frontend. Utilice Node.js 24 x64, npm y Git. Las dependencias de desarrollo se instalan por separado. Desde la raíz ejecute en PowerShell
-
-```powershell
-npm ci
-npm --prefix frontend ci
-npm run build:ui
-npm test
-npm run test:e2e
-$env:MRI_TEST_DATA = Join-Path $env:TEMP 'RegistroMRI-Desarrollo'
-npm start
-```
-
-Una vez cerrada la aplicación, ejecute `npm run package:win` para generar el instalador, el portátil y SHA256SUMS.txt. Pruebe el instalador en un perfil aislado antes de distribuirlo. La compilación puede requerir acceso a Internet. [Desarrollo](docs/DESARROLLO-VSCODE.md) · [Pruebas](docs/PRUEBAS.md) · [Seguridad](docs/SEGURIDAD.md).
-
-## Actualizar el código en GitHub
-
-Para obtener el proyecto, copie su URL desde **Code → HTTPS** y ejecute `git clone URL_COPIADA`. Abra la carpeta clonada en VS Code. Desde una copia clonada, confirme con `git remote -v` que origin corresponde a su repositorio. Revise la rama y las modificaciones antes de subirlas.
-
-```powershell
-git branch --show-current
-git status --short
-git diff --check
-git add -p
-git diff --cached
-git commit -m "Actualizar Registro MRI"
-git push --dry-run origin HEAD
-git push origin HEAD
-```
-
-Para archivos nuevos use `git add -- ruta-del-archivo` y compruebe lo preparado. Evite incluir bases, contraseñas, registros, evidencias, respaldos, informes o datos personales. Si el remoto tiene otro nombre, sustituya origin por el destino verificado. No fuerce el envío.
-
-Para distribuir una nueva versión, compruebe las pruebas y los hashes, cree la etiqueta de versión en el commit validado y use **Releases → Draft a new release**. Adjunte ambos ejecutables y SHA256SUMS.txt, publique y pruebe las descargas. Actualice los enlaces de esta guía al cambiar de versión.
+[Manual de usuario](docs/MANUAL-USUARIO.md) · [Instalación](docs/INSTALACION.md) · [Seguridad](docs/SEGURIDAD.md) · [Desarrollo y publicación](docs/DESARROLLO-VSCODE.md) · [Pruebas](docs/PRUEBAS.md) · [Cambios](CHANGELOG.md)

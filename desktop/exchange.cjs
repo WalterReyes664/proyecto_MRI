@@ -165,7 +165,7 @@ async function share(store, user, arg, win, current) {
   );
   fs.writeFileSync(
     path.join(dir, "LEEME.txt"),
-    "Registro MRI 2.1 | Copia de consulta. Guarde esta carpeta en su equipo. Inicie Registro MRI con su cuenta local. En Reportes elija Abrir carpeta recibida e indique la contraseña de intercambio entregada por separado. No use Restaurar respaldo.",
+    "Registro MRI | Copia de consulta. Guarde esta carpeta en su equipo. Inicie Registro MRI con su cuenta local. En Reportes elija Abrir carpeta recibida e indique la contraseña de intercambio entregada por separado. No use Restaurar respaldo.",
   );
   store.audit(user, "EXPEDIENTE_COMPARTIDO", arg.kind, arg.id, {
     archivos: report.attachments.length,

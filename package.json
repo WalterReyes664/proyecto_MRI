@@ -10,7 +10,8 @@
     "test": "node --test desktop/test/local.test.cjs",
     "build:ui": "npm --prefix frontend run build:prod -- --base-href ./",
     "package:win": "node scripts/package-root.cjs",
-    "test:e2e": "node desktop/test/e2e.cjs"
+    "test:e2e": "node desktop/test/e2e.cjs",
+    "test:seguimiento": "node desktop/test/seguimiento.cjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",
@@ -50,6 +51,6 @@
     "portable": {
       "artifactName": "RegistroMRI-Portable.exe"
     },
-    "compression": "store"
+    "compression": "normal"
   }
 }
