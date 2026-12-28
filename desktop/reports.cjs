@@ -21,7 +21,9 @@ function date(v) {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).format(new Date(v)).replaceAll("-", "/");
+  })
+    .format(new Date(v))
+    .replaceAll("-", "/");
 }
 function display(store, f, v) {
   if (v === true) return "Sí";
@@ -157,6 +159,28 @@ function reportData(store, user, arg) {
         ]),
       });
     }
+    if (r.activosVinculados?.length)
+      sections.push({
+        title: "Activos relacionados",
+        columns: ["Activo", "Identificador", "Estado", "Comentario"],
+        rows: r.activosVinculados.map((a) => [
+          a.nombre,
+          a.identificador,
+          a.estado,
+          a.comentario,
+        ]),
+      });
+    if (r.seguimiento?.length)
+      sections.push({
+        title: "Seguimiento",
+        columns: ["Fecha", "Autor", "Estado", "Comentario"],
+        rows: r.seguimiento.map((h) => [
+          date(h.fecha),
+          store.user(h.autor).name,
+          h.estado,
+          [h.tipo, h.contacto, h.comentario, ...h.cambios].join("\n"),
+        ]),
+      });
     const evidence = store.evidenceList(user, r.id);
     sections.push({
       title: "Evidencias del registro",
@@ -190,18 +214,46 @@ function reportData(store, user, arg) {
         },
       ],
     };
+  const tracking = ["tecnologias", "superficie"].includes(kind);
   const fields = modules[kind].fields;
   sections.push({
     title: modules[kind].label,
     columns: [
       "Código",
       ...fields.map((f) => f.label),
+      ...(tracking ? ["Activos relacionados", "Seguimiento"] : []),
       "Registro",
       "Última modificación",
     ],
     rows: rows.map((r) => [
       r.code,
       ...fields.map((f) => display(store, f, r[f.key])),
+      ...(tracking
+        ? [
+            r.activosVinculados
+              .map((a) =>
+                [a.nombre, a.identificador, a.estado, a.comentario]
+                  .filter(Boolean)
+                  .join(" · "),
+              )
+              .join("\n"),
+            r.seguimiento
+              .map((h) =>
+                [
+                  date(h.fecha),
+                  store.user(h.autor).name,
+                  h.estado,
+                  h.tipo,
+                  h.contacto,
+                  h.comentario,
+                  ...h.cambios,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              )
+              .join("\n"),
+          ]
+        : []),
       date(r.createdAt),
       date(r.updatedAt),
     ]),
@@ -233,7 +285,10 @@ function reportHtml(data, filters) {
             .join("")
         );
       return (
-        ((s.title.startsWith("Evidencia ·")||s.title.startsWith("Timeline ·"))?"<section class=compact>":"<section>")+"<h2>" +
+        (s.title.startsWith("Evidencia ·") || s.title.startsWith("Timeline ·")
+          ? "<section class=compact>"
+          : "<section>") +
+        "<h2>" +
         esc(s.title) +
         "</h2><table><thead><tr>" +
         s.columns.map((c) => "<th>" + esc(c) + "</th>").join("") +
@@ -255,7 +310,7 @@ function reportHtml(data, filters) {
     })
     .join("");
   return (
-    '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; img-src data:; style-src &#39;unsafe-inline&#39;"><style>@page{size:A4;margin:18mm 14mm 20mm}body{font:10pt Arial,sans-serif;color:#17283c}header{border-bottom:3px solid #166b86;padding-bottom:14px}h1,h2{overflow-wrap:anywhere}h1{font-size:19pt;line-height:1.2}h2{font-size:14pt;margin-top:24px;break-after:avoid}h3{font-size:12pt}small{color:#516477}table{border-collapse:collapse;width:100%;table-layout:fixed}th{background:#16374f;color:white;text-align:left}th,td{padding:8px;border:1px solid #d6dfe5;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}tr,.compact{break-inside:avoid}.compact th,.compact td{padding:5px 8px}thead{display:table-header-group}td:first-child{font-weight:600}th:first-child:nth-last-child(2){width:30%}dl{display:grid;grid-template-columns:30% 70%;border:1px solid #d6dfe5}dt,dd{margin:0;padding:7px;border-bottom:1px solid #e5eaf0;white-space:pre-wrap;overflow-wrap:anywhere}dt{font-weight:bold;background:#f1f5f8}.record{margin-bottom:24px}p{overflow-wrap:anywhere}</style></head><body><header><strong>FEMSA Salud - MRI</strong><h1>' +
+    '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; img-src data:; style-src &#39;unsafe-inline&#39;"><style>@page{size:A4;margin:18mm 14mm 20mm}body{font:10pt Arial,sans-serif;color:#17283c}header{border-bottom:3px solid #6356a8;padding-bottom:14px}h1,h2{overflow-wrap:anywhere}h1{font-size:19pt;line-height:1.2}h2{font-size:14pt;margin-top:24px;break-after:avoid}h3{font-size:12pt}small{color:#516477}table{border-collapse:collapse;width:100%;table-layout:fixed}th{background:#272256;color:white;text-align:left}th,td{padding:8px;border:1px solid #d6dfe5;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}tr,.compact{break-inside:avoid}.compact th,.compact td{padding:5px 8px}thead{display:table-header-group}td:first-child{font-weight:600}th:first-child:nth-last-child(2){width:30%}dl{display:grid;grid-template-columns:30% 70%;border:1px solid #d6dfe5}dt,dd{margin:0;padding:7px;border-bottom:1px solid #e5eaf0;white-space:pre-wrap;overflow-wrap:anywhere}dt{font-weight:bold;background:#f1f5f8}.record{margin-bottom:24px}p{overflow-wrap:anywhere}</style></head><body><header><strong>FEMSA Salud - MRI</strong><h1>' +
     esc(data.title) +
     "</h1><small>Generado " +
     esc(date(new Date().toISOString())) +
@@ -294,7 +349,13 @@ async function pdf(data, filters) {
       const img = require("electron").nativeImage.createFromBuffer(
         Buffer.from(a.content, "base64"),
       );
-      if (img.isEmpty()) continue;
+      if (img.isEmpty())
+        fail(
+          422,
+          "No se pudo leer la imagen " +
+            a.name +
+            ". Revise la evidencia antes de generar el PDF.",
+        );
       const size = img.getSize(),
         scale = Math.min(1, 1400 / size.width, 1700 / size.height);
       const url = img
@@ -309,7 +370,7 @@ async function pdf(data, filters) {
             title.textContent = "Anexo visual · " + caption;
             const image = document.createElement("img");
             image.style.cssText =
-              "display:block;max-width:100%;max-height:205mm;margin:auto";
+              "display:block;max-width:100%;max-height:190mm;margin:auto";
             image.src = src;
             block.append(title, image);
             document.body.append(block);

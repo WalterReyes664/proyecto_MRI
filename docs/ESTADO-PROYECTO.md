@@ -16,3 +16,5 @@ Rama local feature/mri-desktop-local-v2. Producto FEMSA Salud - MRI. Las fuentes
 
 Próxima validación de distribución: actualización desde una versión compatible, rotación automática prolongada y pruebas en equipo de destino.
 Versión 2.1.0. Carpeta de intercambio por expediente con cifrado y consulta aislada. PDF con anexos visuales e inventario de pruebas. El Escritorio visible está redirigido a OneDrive y contiene solo el acceso al proyecto local.
+
+Versión local 2.3.0. Se incorporan formularios guiados, alcance e indicadores, imágenes con metadatos y seguimiento de vulnerabilidades con alertas y activos. Destino propuesto WalterReyes664/proyecto_MRI. Sin publicación durante la revisión.

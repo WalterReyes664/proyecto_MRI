@@ -58,10 +58,45 @@ test("Ciclo local, permisos, integridad, recuperación y traslado", async (t) =>
     assert.ok(saved.code);
     assert.throws(() => db.save(u, kind, { ...saved, rev: 0 }));
   }
+  for (const kind of ["tecnologias", "superficie"]) {
+    const original = db.all(kind)[0];
+    assert.equal(original.estado, "Pendiente");
+    const review = db.save(u, kind, {
+      ...original,
+      estado: "En revisión",
+      notaSeguimiento: "Equipo avisado",
+      activosVinculados: [
+        {
+          nombre: "Equipo local",
+          identificador: "PC-01",
+          estado: "En curso",
+          comentario: "Cambio programado",
+        },
+      ],
+    });
+    assert.equal(db.list(u, kind, { scope: "sinResolver" }).length, 1);
+    assert.throws(
+      () => db.save(u, kind, { ...review, estado: "Solucionada" }),
+      /activos abiertos/,
+    );
+    const closed = db.save(u, kind, {
+      ...review,
+      estado: "Solucionada",
+      activosVinculados: [
+        { ...review.activosVinculados[0], estado: "Solucionada" },
+      ],
+      notaSeguimiento: "Validado",
+    });
+    assert.equal(closed.seguimiento.at(-2).comentario, "Equipo avisado");
+    assert.equal(db.dashboard(u).alertas.find((a) => a.kind === kind).count, 0);
+    const reopened = db.save(u, kind, { ...closed, estado: "En curso" });
+    assert.equal(db.dashboard(u).alertas.find((a) => a.kind === kind).count, 1);
+    assert.equal(reopened.seguimiento.at(-1).autor, u.id);
+  }
   const manual = db.save(
     u,
     "incidentes",
-    { ...data, estado: "ABIERTO", tlp: "AMBER" },
+    { ...data, estado: "ABIERTO" },
     crypto.randomUUID(),
   );
   const modified = db.save(u, "incidentes", {

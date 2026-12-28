@@ -12,6 +12,116 @@ const {
   passwordVerify,
 } = require("./security.cjs");
 const now = () => new Date().toISOString();
+const tracked = (kind) => ["tecnologias", "superficie"].includes(kind);
+const resolved = (status) => ["Mitigada", "Solucionada"].includes(status);
+function followUp(data, old, input, user) {
+  const clean = (v, max) => {
+    if (typeof v !== "string" || v.length > max)
+      fail(400, "Revise los datos de seguimiento.");
+    return v.trim();
+  };
+  const comment = clean(input.notaSeguimiento ?? "", 2000);
+  const assets = input.activosVinculados ?? old?.activosVinculados ?? [];
+  if (!Array.isArray(assets) || assets.length > 100)
+    fail(400, "Se admiten hasta 100 activos por registro.");
+  const seen = new Set();
+  data.activosVinculados = assets.map((a) => {
+    const nombre = clean(a.nombre, 160),
+      identificador = clean(a.identificador ?? "", 200),
+      estado = clean(a.estado, 25),
+      comentario = clean(a.comentario ?? "", 500);
+    if (
+      !nombre ||
+      !["Pendiente", "En revisión", "En curso", "Solucionada"].includes(estado)
+    )
+      fail(400, "Cada activo debe tener nombre y estado.");
+    const key = (identificador || nombre).toLowerCase();
+    if (seen.has(key))
+      fail(400, "Activo duplicado. Revise los identificadores.");
+    seen.add(key);
+    return { nombre, identificador, estado, comentario };
+  });
+  if (
+    resolved(data.estado) &&
+    data.activosVinculados.some((a) => !resolved(a.estado))
+  )
+    fail(
+      400,
+      "Quedan activos abiertos. Actualice sus estados antes de cerrar el hallazgo.",
+    );
+  const previous = old?.activosVinculados || [];
+  const delta = data.activosVinculados
+    .filter(
+      (a) => !previous.some((b) => JSON.stringify(a) === JSON.stringify(b)),
+    )
+    .map(
+      (a) =>
+        a.nombre +
+        " " +
+        a.identificador +
+        " · " +
+        a.estado +
+        (a.comentario ? " · " + a.comentario : ""),
+    );
+  for (const a of previous)
+    if (
+      !data.activosVinculados.some(
+        (b) => (b.identificador || b.nombre) === (a.identificador || a.nombre),
+      )
+    )
+      delta.push("Desvinculado · " + a.nombre + " " + a.identificador);
+  data.seguimiento = [...(old?.seguimiento || [])];
+  const tipo = clean(input.tipoMovimiento || "Actualización", 40);
+  if (
+    ![
+      "Actualización",
+      "Solicitud enviada",
+      "Recordatorio",
+      "Respuesta recibida",
+      "Validación técnica",
+    ].includes(tipo)
+  )
+    fail(400, "Tipo de movimiento inválido.");
+  const contacto = clean(input.interlocutor || "", 140);
+  if (tipo !== "Actualización" && !comment)
+    fail(400, "Describa el movimiento de seguimiento.");
+  const fecha = now();
+  data.respuesta =
+    tipo === "Respuesta recibida"
+      ? "Respuesta recibida"
+      : ["Solicitud enviada", "Recordatorio"].includes(tipo)
+        ? "Esperando respuesta"
+        : old?.respuesta || "Sin solicitud";
+  data.desdeRespuesta =
+    tipo === "Solicitud enviada" ||
+    (tipo === "Recordatorio" && old?.respuesta !== "Esperando respuesta") ||
+    tipo === "Respuesta recibida"
+      ? fecha
+      : old?.desdeRespuesta || "";
+  data.fechaSolucion = resolved(data.estado) ? old?.fechaSolucion || fecha : "";
+  data.reapertura =
+    old && resolved(old.estado) && !resolved(data.estado)
+      ? fecha
+      : old?.reapertura || "";
+  if ((old?.proximaRevision || "") !== data.proximaRevision)
+    delta.push(
+      "Próxima revisión · " +
+        (data.proximaRevision?.split("-").reverse().join("/") ||
+          "Sin programar"),
+    );
+  if (comment || contacto || old?.estado !== data.estado || delta.length)
+    data.seguimiento.push({
+      fecha,
+      autor: user.id,
+      estado: data.estado,
+      comentario: comment,
+      cambios: delta,
+      tipo,
+      contacto,
+    });
+  if (JSON.stringify(data).length > 240000)
+    fail(413, "El seguimiento supera el límite del registro.");
+}
 class Store {
   constructor(dir, key) {
     this.dir = dir;
@@ -323,6 +433,9 @@ class Store {
   }
   view(row) {
     return {
+      ...(tracked(row.kind)
+        ? { estado: "Pendiente", activosVinculados: [], seguimiento: [] }
+        : {}),
       ...this.unpack(row.data, "record:" + row.id),
       id: row.id,
       kind: row.kind,
@@ -376,6 +489,9 @@ class Store {
               })
               .toISODate();
       return (
+        (f.scope !== "esperando" ||
+          (!resolved(r.estado) && r.respuesta === "Esperando respuesta")) &&
+        (f.scope !== "sinResolver" || !resolved(r.estado)) &&
         (!f.scope || f.scope !== "open" || r.estado !== "CERRADO") &&
         (!f.scope ||
           f.scope !== "pending" ||
@@ -476,6 +592,11 @@ class Store {
       }
       data[field.key] = v;
     }
+    if (["incidentes", "eventos"].includes(kind)) {
+      if (data.categoria !== "Otro") data.categoriaOtra = "";
+      else if (!data.categoriaOtra || data.categoriaOtra.length > 120)
+        fail(400, "Especifique la categoría en 1 a 120 caracteres.");
+    }
     if (data.titulo?.length > 255)
       fail(400, "El título admite hasta 255 caracteres.");
     if (
@@ -572,7 +693,7 @@ class Store {
       automatico: true,
     });
   }
-  save(user, kind, input, key) {
+  save(user, kind, input, key, attach) {
     this.authorize(user, kind, true);
     const old = input.id ? this.getRaw(kind, input.id) : null;
     if (old && input.rev !== old.rev)
@@ -596,6 +717,7 @@ class Store {
     )
       fail(400, "Use la acción Convertir a incidente.");
     const data = this.validate(kind, input, old);
+    if (tracked(kind)) followUp(data, old, input, user);
     if (old?.eventoConvertido) {
       data.eventoConvertido = old.eventoConvertido;
       data.estado = "CONVERTIDO";
@@ -638,6 +760,7 @@ class Store {
           modules[kind].label + ": " + saved.titulo,
           "Estado: " + saved.estado,
         );
+      if (attach) attach(saved);
       return saved;
     });
   }
@@ -658,7 +781,7 @@ class Store {
         titulo: source.titulo,
         descripcion: source.descripcion,
         estado: "ABIERTO",
-        tlp: "AMBER",
+
         zonaHoraria: source.zonaHoraria || "America/Santiago",
       };
       const incident = this.insert(user, "incidentes", data, { source: id });
@@ -760,6 +883,12 @@ class Store {
         }, Object.create(null)),
       ).sort((a, b) => a[0].localeCompare(b[0]));
     return {
+      alertas: ["tecnologias", "superficie"].map((kind) => ({
+        kind,
+        label: modules[kind].label,
+        count: this.filter(this.all(kind), { scope: "sinResolver" }).length,
+        waiting: this.filter(this.all(kind), { scope: "esperando" }).length,
+      })),
       total: incidents.length,
       abiertos: incidents.filter((r) => r.estado !== "CERRADO").length,
       cerrados: incidents.filter((r) => r.estado === "CERRADO").length,

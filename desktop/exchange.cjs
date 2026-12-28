@@ -43,25 +43,60 @@ function complete(store, user, r, display, date) {
   for (const item of related(store, user, r)) {
     const model = modules[item.kind];
     const values = model.fields
-      .filter((f) => item[f.key] !== "" && item[f.key] != null)
-      .map((f) => [f.label, display(store, f, item[f.key])]);
+      .filter(
+        (f) =>
+          f.key !== "categoriaOtra" &&
+          item[f.key] !== "" &&
+          item[f.key] != null,
+      )
+      .map((f) => [
+        f.label,
+        f.key === "categoria" && item.categoria === "Otro" && item.categoriaOtra
+          ? item.categoriaOtra
+          : display(store, f, item[f.key]),
+      ]);
     sections.push({
       title: model.label + " · " + item.code,
       columns: ["Campo", "Detalle"],
       rows: [
         ...values,
+        ...(item.respuesta ? [["Comunicaciones", item.respuesta]] : []),
         ["Registrado por", store.user(item.author)?.name || "Sistema"],
         ["Registro", date(item.createdAt)],
         ["Actualización", date(item.updatedAt)],
       ],
     });
+    if (item.activosVinculados?.length)
+      sections.push({
+        title: "Activos relacionados",
+        columns: ["Activo", "Seguimiento"],
+        rows: item.activosVinculados.map((a) => [
+          [a.nombre, a.identificador].filter(Boolean).join(" · "),
+          [a.estado, a.comentario].filter(Boolean).join(" · "),
+        ]),
+      });
+    if (item.seguimiento?.length)
+      sections.push({
+        title: "Historial de seguimiento",
+        columns: ["Fecha y autor", "Estado y comentario"],
+        rows: item.seguimiento.map((h) => [
+          date(h.fecha) + " · " + store.user(h.autor).name,
+          [h.estado, h.tipo, h.contacto, h.comentario, ...h.cambios]
+            .filter(Boolean)
+            .join("\n"),
+        ]),
+      });
     for (const e of store.evidenceList(user, item.id)) {
       const { bytes } = readEvidence(store, user, e.id);
-      const caption = item.code + " · " + e.name;
+      const caption = [item.code, e.proofType, e.label || e.name]
+        .filter(Boolean)
+        .join(" · ");
       sections.push({
         title: "Evidencia · " + caption,
         columns: ["Propiedad", "Valor"],
         rows: [
+          ["Archivo original", e.name],
+          ["Tipo de prueba", e.proofType || e.type],
           ["Descripción", e.description || "Sin descripción"],
           [
             "Incorporación",

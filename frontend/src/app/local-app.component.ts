@@ -68,6 +68,123 @@ export class LocalAppComponent implements OnInit {
   userEdit: any = null;
   userPassword = "";
   evidenceDescription = "";
+  proofName = "";
+  proofType = "";
+  proofs: any[] = [];
+  otherText = "";
+  lastCategory = "";
+  proofTypes = [
+    "Captura de pantalla",
+    "Alerta de seguridad",
+    "Registro de actividad",
+    "Correo o mensaje",
+    "Análisis técnico",
+    "Evidencia de contención",
+    "Evidencia de recuperación",
+    "Documento",
+    "Otra prueba",
+  ];
+  hints: Item = {
+    titulo: "Acceso inusual a una cuenta de correo",
+    descripcion:
+      "Qué ocurrió, cómo se detectó y qué se ha confirmado hasta ahora.",
+    unidad: "Operaciones de farmacia",
+    empresa: "Empresa o filial afectada",
+    origen: "Alerta del SIEM o aviso de un usuario",
+    observaciones:
+      "Qué se investigó y por qué se mantiene, cierra o descarta el evento.",
+    vector: "Correo con enlace sospechoso (por confirmar).",
+    activos:
+      "PC-VENTAS-01 · 192.0.2.15 · Windows 11 · Equipo aislado. Una línea por activo.",
+    servicios: "Portal de pedidos · Intermitencia entre las 09:10 y las 09:35.",
+    cuentas:
+      "Dos cuentas de soporte. Incluya identificadores internos y el nivel de acceso, sin contraseñas.",
+    datosAfectados:
+      "Tipo de datos, cantidad aproximada y si hubo acceso, pérdida o divulgación.",
+    equipos:
+      "Seguridad, soporte local y redes. Indique quién hizo cada intervención.",
+    proveedores: "Proveedor de correo · Caso 1234 · Pendiente de respuesta.",
+    iocRed:
+      "192.0.2.15 · IP de origen observada en el firewall. Un indicador por línea.",
+    iocArchivos:
+      "Nombre de archivo, ruta y huella SHA-256 obtenida del análisis.",
+    iocOtros:
+      "Remitente, asunto del correo, proceso o identificador de alerta.",
+    iocContexto:
+      "14/05/2026 09:15 · EDR · Observado en un equipo · Pendiente de confirmar.",
+    iocAcciones:
+      "Dominio bloqueado por Redes a las 10:20. Seguimiento durante 24 horas.",
+    impacto: "Procesos interrumpidos, duración, usuarios y negocios afectados.",
+    riesgo:
+      "Qué podría ocurrir si el problema continúa y qué controles reducen el riesgo.",
+    justificacionCriticidad:
+      "Severidad alta por interrupción de un servicio esencial en tres sedes.",
+    acciones:
+      "09:30 · Soporte aisló el equipo. 10:00 · Seguridad confirmó la contención.",
+    entesExternos:
+      "Entidad notificada, fecha, responsable y referencia de la comunicación.",
+    causaRaiz: "Causa confirmada y evidencia que permite establecerla.",
+    lecciones: "Qué funcionó, qué retrasó la respuesta y qué se debe ajustar.",
+    recomendaciones:
+      "Acción preventiva, responsable, plazo y criterio de verificación.",
+  };
+  get caseForm() {
+    return ["incidentes", "eventos"].includes(this.editKind);
+  }
+  hint(f: any) {
+    return this.caseForm && this.hints[f.key] ? "Ej. " + this.hints[f.key] : "";
+  }
+  categoryChange(field: any, value: any) {
+    this.dirty = true;
+    if (!this.caseForm || field.key !== "categoria") return;
+    if (value === "Otro") {
+      this.showOther();
+    } else {
+      this.lastCategory = value;
+      this.edit.categoriaOtra = "";
+    }
+  }
+  showOther() {
+    this.otherText = this.edit.categoriaOtra || "";
+    const d = document.getElementById("otherCategory") as HTMLDialogElement;
+    d.showModal();
+    d.querySelector("input")?.focus();
+  }
+  finishOther(ok: boolean) {
+    if (ok && !this.otherText.trim()) return;
+    if (ok) {
+      this.edit.categoriaOtra = this.otherText.trim();
+      this.dirty = true;
+    } else if (!this.edit.categoriaOtra)
+      this.edit.categoria = this.lastCategory;
+    (document.getElementById("otherCategory") as HTMLDialogElement).close();
+  }
+  async pickProof() {
+    await this.run(async () => {
+      const list = await this.call("pickProof");
+      if (list.canceled) return;
+      for (const p of list)
+        this.proofs.push({
+          ...p,
+          label: p.name.replace(/\.[^.]+$/, ""),
+          proofType: p.preview ? "Captura de pantalla" : "",
+          description: "",
+        });
+      this.dirty = true;
+    });
+  }
+  async removeProof(i: number) {
+    await this.call("removeProof", { token: this.proofs[i].token });
+    this.proofs.splice(i, 1);
+  }
+  async preview(e: any) {
+    await this.run(async () => {
+      e.preview = e.preview
+        ? ""
+        : await this.call("previewProof", { id: e.id });
+    });
+  }
+
   reportKind = "incidentes";
   filterYear = "";
   filterMonth = "";
@@ -84,6 +201,12 @@ export class LocalAppComponent implements OnInit {
         this.user = null;
         this.edit = null;
         this.detail = null;
+        (
+          document.getElementById("otherCategory") as HTMLDialogElement
+        )?.close();
+        this.otherText = "";
+        this.proofs = [];
+        this.proofName = this.proofType = this.evidenceDescription = "";
         this.received = null;
         this.sharing = false;
         this.transferPassword = this.confirmTransfer = this.sharedPath = "";
@@ -186,6 +309,7 @@ export class LocalAppComponent implements OnInit {
       e.preventDefault();
       this.save();
     }
+    if (document.querySelector("dialog[open]")) return;
     if (e.key === "Escape" && this.edit) this.cancelEdit();
   }
   @HostListener("document:pointerdown") activity() {
@@ -251,6 +375,9 @@ export class LocalAppComponent implements OnInit {
       !confirm("Tiene cambios sin guardar. ¿Desea descartarlos?")
     )
       return false;
+    if (this.proofs.length) this.call("discardProofs").catch(() => {});
+    this.proofs = [];
+    this.lastCategory = "";
     this.edit = null;
     this.dirty = false;
     return true;
@@ -345,7 +472,9 @@ export class LocalAppComponent implements OnInit {
         ...(!day
           ? { hour: "2-digit", minute: "2-digit", hourCycle: "h23" as const }
           : {}),
-      }).format(new Date(value));
+      })
+        .format(new Date(value))
+        .replaceAll("-", "/");
     } catch {
       return value;
     }
@@ -418,6 +547,75 @@ export class LocalAppComponent implements OnInit {
       f,
     );
   }
+  tracking(kind: string) {
+    return ["tecnologias", "superficie"].includes(kind);
+  }
+  solved(r: any) {
+    return ["Solucionada", "Mitigada"].includes(r.estado);
+  }
+  tone(r: any) {
+    return this.solved(r)
+      ? "solved"
+      : r.estado === "En revisión"
+        ? "review"
+        : r.estado === "En curso"
+          ? "working"
+          : "urgent";
+  }
+  calendar(v: string) {
+    if (!v) return "";
+    if (v.length === 10) return v;
+    return this.localDate(v, "America/Santiago").slice(0, 10);
+  }
+  days(r: any) {
+    const start = this.calendar(r.reapertura || r.fechaReporte || r.createdAt);
+    const end = this.calendar(r.fechaSolucion || new Date().toISOString());
+    return Math.max(
+      0,
+      Math.round((Date.parse(end) - Date.parse(start)) / 86400000),
+    );
+  }
+  age(r: any) {
+    if (this.solved(r) && !r.fechaSolucion) return "Cerrada";
+    const n = this.days(r);
+    return (
+      (this.solved(r)
+        ? "Resuelta en "
+        : r.reapertura
+          ? "Reabierta hace "
+          : "Abierta hace ") +
+      n +
+      (n === 1 ? " día" : " días")
+    );
+  }
+  waitAge(r: any) {
+    const n = this.days({ fechaReporte: r.desdeRespuesta });
+    return n === 0 ? "hoy" : n === 1 ? "hace 1 día" : "hace " + n + " días";
+  }
+  late(r: any) {
+    return (
+      !this.solved(r) &&
+      r.proximaRevision &&
+      r.proximaRevision < this.calendar(new Date().toISOString())
+    );
+  }
+  addAsset() {
+    this.edit.activosVinculados.push({
+      nombre: "",
+      identificador: "",
+      estado: "Pendiente",
+      comentario: "",
+    });
+    this.dirty = true;
+  }
+  updateTracking(tab = "Seguimiento") {
+    this.editRecord(this.detail, this.detailKind);
+    this.group = tab;
+  }
+  async trackFilter(scope: string) {
+    this.filters.scope = scope;
+    await this.applyFilters();
+  }
   newRecord(kind = this.section, parentId = "") {
     if (!this.discard()) return;
     this.editKind = kind;
@@ -433,6 +631,10 @@ export class LocalAppComponent implements OnInit {
               : "";
     data.zonaHoraria = this.zoneDefault;
     if (parentId) data.parentId = parentId;
+    if (this.tracking(kind)) {
+      data.activosVinculados = [];
+      data.tipoMovimiento = "Actualización";
+    }
     this.edit = data;
     this.group = this.groups[0];
     this.operationKey = crypto.randomUUID();
@@ -442,6 +644,14 @@ export class LocalAppComponent implements OnInit {
     if (!this.discard()) return;
     this.editKind = kind;
     this.edit = { ...r };
+    if (this.tracking(kind)) {
+      this.edit.activosVinculados = (r.activosVinculados || []).map(
+        (a: any) => ({ ...a }),
+      );
+      this.edit.tipoMovimiento = "Actualización";
+      delete this.edit.seguimiento;
+    }
+    this.lastCategory = r.categoria === "Otro" ? "" : r.categoria;
     for (const f of this.modules[kind].fields)
       if (f.type === "datetime-local" && this.edit[f.key])
         this.edit[f.key] = this.localDate(
@@ -458,11 +668,14 @@ export class LocalAppComponent implements OnInit {
           (f: any) => f.group || "General",
         ),
       ),
+      ...(this.caseForm ? ["Evidencias"] : []),
+      ...(this.tracking(this.editKind) ? ["Activos relacionados"] : []),
     ];
   }
   get formFields() {
     return (this.modules[this.editKind]?.fields || []).filter(
-      (f: any) => (f.group || "General") === this.group,
+      (f: any) =>
+        f.key !== "categoriaOtra" && (f.group || "General") === this.group,
     );
   }
   choices(f: any) {
@@ -483,11 +696,54 @@ export class LocalAppComponent implements OnInit {
           this.group = f.group || "General";
           throw new Error("Complete " + f.label + ".");
         }
+      if (
+        this.caseForm &&
+        this.edit.categoria === "Otro" &&
+        !this.edit.categoriaOtra?.trim()
+      ) {
+        this.group = "General";
+        this.showOther();
+        return;
+      }
+      if (this.proofs.some((p) => !p.label.trim() || !p.proofType)) {
+        this.group = "Evidencias";
+        throw Error("Indique nombre y tipo de cada evidencia.");
+      }
+      if (this.tracking(this.editKind)) {
+        const assets = this.edit.activosVinculados;
+        if (assets.some((a: any) => !a.nombre.trim())) {
+          this.group = "Activos relacionados";
+          throw Error("Indique el nombre del activo o quite la fila vacía.");
+        }
+        if (
+          this.solved(this.edit) &&
+          assets.some((a: any) => !this.solved(a))
+        ) {
+          this.group = "Activos relacionados";
+          throw Error(
+            "Quedan activos abiertos. Revise su estado antes de cerrar.",
+          );
+        }
+        if (
+          this.edit.tipoMovimiento !== "Actualización" &&
+          !this.edit.notaSeguimiento?.trim()
+        ) {
+          this.group = "Seguimiento";
+          throw Error("Describa la comunicación o validación.");
+        }
+      }
       const result = await this.call("save", {
+        proofs: this.proofs.map(({ token, label, proofType, description }) => ({
+          token,
+          label,
+          proofType,
+          description,
+        })),
         kind: this.editKind,
         record: this.edit,
         operationKey: this.operationKey,
       });
+      this.proofs = [];
       const kind = this.editKind;
       this.edit = null;
       this.dirty = false;
@@ -503,9 +759,10 @@ export class LocalAppComponent implements OnInit {
   async openDetail(r: any, kind = this.section) {
     this.sharing = false;
     this.sharedPath = this.transferPassword = this.confirmTransfer = "";
+    this.proofName = this.proofType = this.evidenceDescription = "";
     this.detail = r;
     this.detailKind = kind;
-    this.detailTab = "Resumen";
+    this.detailTab = this.tracking(kind) ? "Seguimiento" : "Resumen";
     this.evidence = await this.call("evidenceList", { id: r.id });
   }
   async open(r: any, kind = this.section) {
@@ -543,8 +800,10 @@ export class LocalAppComponent implements OnInit {
   detailFields() {
     return (this.modules[this.detailKind]?.fields || []).filter(
       (f: any) =>
-        this.detailTab === "Resumen" ||
-        (this.detailTab === "Información técnica" && f.group === "Técnica") ||
+        (this.detailTab === "Resumen" &&
+          (f.key !== "categoriaOtra" || this.detail.categoria === "Otro")) ||
+        (this.detailTab === "Información técnica" &&
+          ["Técnica", "Indicadores"].includes(f.group)) ||
         (this.detailTab === "Cierre" && f.group === "Cierre"),
     );
   }
@@ -596,13 +855,17 @@ export class LocalAppComponent implements OnInit {
   }
   async addEvidence() {
     await this.run(async () => {
+      if (!this.proofName.trim() || !this.proofType)
+        throw Error("Indique el nombre y tipo de la prueba.");
       const r = await this.call("addEvidence", {
+        label: this.proofName,
+        proofType: this.proofType,
         id: this.detail.id,
         description: this.evidenceDescription,
       });
       if (!r.canceled) {
         this.evidence = await this.call("evidenceList", { id: this.detail.id });
-        this.evidenceDescription = "";
+        this.proofName = this.proofType = this.evidenceDescription = "";
         this.notice = "Evidencia guardada y hash registrado.";
       }
     });

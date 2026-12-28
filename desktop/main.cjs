@@ -62,7 +62,16 @@ function openStore() {
   if (key.length !== 32) fail(503, "Clave local inválida.");
   return new Store(dataDir, key);
 }
+const pending = new Map();
+function preview(file, bytes) {
+  if (!/\.(png|jpe?g|webp)$/i.test(file)) return "";
+  const img = require("electron").nativeImage.createFromBuffer(bytes);
+  if (img.isEmpty())
+    fail(400, "Imagen ilegible. Seleccione una captura PNG o JPEG válida.");
+  return img.resize({ width: Math.min(420, img.getSize().width) }).toDataURL();
+}
 function endSession(reason = "CIERRE_SESION") {
+  pending.clear();
   require("./exchange.cjs").clear();
   if (user) {
     store.audit(user, reason);
@@ -163,8 +172,58 @@ async function handle(action, arg = {}) {
     };
   if (action === "list") return store.list(actor, arg.kind, arg.filters);
   if (action === "get") return store.get(actor, arg.kind, arg.id);
-  if (action === "save")
-    return store.save(actor, arg.kind, arg.record, arg.operationKey);
+  if (action === "discardProofs") {
+    pending.clear();
+    return true;
+  }
+  if (action === "removeProof") {
+    pending.delete(arg.token);
+    return true;
+  }
+  if (action === "save") {
+    const batch = [],
+      items = arg.proofs || [];
+    if (!Array.isArray(items) || items.length > 20)
+      fail(400, "Máximo 20 pruebas por guardado.");
+    try {
+      const result = store.save(
+        actor,
+        arg.kind,
+        arg.record,
+        arg.operationKey,
+        (record) => {
+          for (const item of items) {
+            const selected = pending.get(item.token);
+            if (
+              !selected ||
+              selected.actor !== actor.id ||
+              !item.label?.trim() ||
+              !item.proofType?.trim()
+            )
+              fail(400, "Revise el nombre y el tipo de cada prueba.");
+            files.addEvidence(
+              store,
+              actor,
+              record.id,
+              selected.file,
+              item.description,
+              { ...item, digest: selected.digest },
+              batch,
+            );
+          }
+        },
+      );
+      pending.clear();
+      return result;
+    } catch (e) {
+      for (const file of batch) if (fs.existsSync(file)) fs.unlinkSync(file);
+      throw e;
+    }
+  }
+  if (action === "previewProof") {
+    const { meta, bytes } = files.readEvidence(store, actor, arg.id);
+    return preview(meta.name, bytes);
+  }
   if (action === "archive")
     return store.archive(actor, arg.kind, arg.id, arg.rev);
   if (action === "convert") return store.convert(actor, arg.id);
@@ -172,11 +231,12 @@ async function handle(action, arg = {}) {
   if (action === "audit") return store.auditList(actor, arg.filters);
   if (action === "saveUser") return store.saveUser(actor, arg);
   if (action === "evidenceList") return store.evidenceList(actor, arg.id);
-  if (action === "addEvidence") {
+  if (action === "addEvidence" || action === "pickProof") {
     store.authorize(actor, "evidencias", true);
     const choice = await dialog.showOpenDialog(win, {
       title: "Incorporar evidencia (máximo 25 MB)",
-      properties: ["openFile"],
+      properties:
+        action === "pickProof" ? ["openFile", "multiSelections"] : ["openFile"],
       filters: [
         {
           name: "Documentos y evidencias",
@@ -201,12 +261,50 @@ async function handle(action, arg = {}) {
       ],
     });
     if (choice.canceled) return { canceled: true };
+    if (current().id !== actor.id) fail(401, "Sesión cerrada.");
+    if (action === "pickProof") {
+      if (pending.size + choice.filePaths.length > 20)
+        fail(400, "Puede adjuntar hasta 20 archivos por guardado.");
+      const selections = choice.filePaths.map((file) => {
+        const stat = fs.lstatSync(file);
+        if (!stat.isFile() || stat.size > 25 * 1024 * 1024)
+          fail(400, "Seleccione archivos de hasta 25 MB.");
+        const bytes = fs.readFileSync(file),
+          token = crypto.randomUUID(),
+          name = path.basename(file);
+        return {
+          file,
+          token,
+          digest: files.sha(bytes),
+          name,
+          preview: preview(file, bytes),
+        };
+      });
+      for (const x of selections)
+        pending.set(x.token, {
+          file: x.file,
+          digest: x.digest,
+          actor: actor.id,
+        });
+      return selections.map(({ token, name, preview }) => ({
+        token,
+        name,
+        preview,
+      }));
+    }
+    if (!arg.label?.trim() || !arg.proofType?.trim())
+      fail(400, "Indique nombre y tipo de prueba.");
+    const selected = choice.filePaths[0];
+    if (fs.statSync(selected).size > 25 * 1024 * 1024)
+      fail(400, "Máximo 25 MB.");
+    preview(selected, fs.readFileSync(selected));
     return files.addEvidence(
       store,
       actor,
       arg.id,
       choice.filePaths[0],
       arg.description,
+      { label: arg.label, proofType: arg.proofType },
     );
   }
   if (action === "verifyEvidence" || action === "exportEvidence") {

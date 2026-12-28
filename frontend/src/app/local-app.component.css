@@ -8,7 +8,7 @@
 }
 aside,
 .intro {
-  background: #112841;
+  background: #272256;
   color: #f2f8ff;
 }
 aside {
@@ -40,7 +40,7 @@ footer,
 .brand b,
 .brandmark,
 .avatar {
-  background: #087775;
+  background: #51498b;
   color: white;
   padding: 10px;
   border-radius: 10px;
@@ -85,7 +85,7 @@ aside button {
 }
 aside button:hover,
 aside button.active {
-  background: #244a6a;
+  background: #48417d;
   color: white;
 }
 .collapse {
@@ -374,7 +374,7 @@ footer {
   flex-wrap: wrap;
 }
 .tabs .active {
-  background: #155776;
+  background: #433b79;
   color: white;
 }
 .wide {
@@ -523,4 +523,132 @@ pre {
 }
 .timeline-card:has(.badge.amber) {
   border-left-color: #c67b22;
+}
+
+aside .brand b {
+  background: transparent url("../assets/logo-icon.png") center/contain
+    no-repeat;
+  color: transparent;
+}
+dialog {
+  width: min(460px, 90vw);
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #15112f99;
+}
+dialog .actions {
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.82;
+  font-weight: 400;
+}
+.other {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.proof-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.editor .tabs {
+  gap: 4px;
+}
+.editor .tabs button {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.editor .form-grid {
+  row-gap: 6px;
+}
+.editor .guidance {
+  border-left: 4px solid #645c9a;
+}
+
+.watch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.watch-item,
+.follow-summary {
+  background: var(--bg);
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+.watch-item button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+}
+.watch-item strong {
+  font-size: 20px;
+}
+.riskline {
+  display: grid;
+  gap: 4px;
+  margin-top: 7px;
+  justify-items: start;
+}
+.status {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 8px;
+  white-space: normal;
+  line-height: 1.5;
+}
+.status .material-icons {
+  font-size: 17px;
+}
+.urgent {
+  color: #a21830;
+  background: #ffe6ec;
+}
+.solved {
+  color: #076344;
+  background: #d3f6e5;
+}
+.review {
+  color: #874500;
+  background: #ffedc4;
+}
+.working {
+  color: #154c99;
+  background: #e0edff;
+}
+.follow-summary .status {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.track-filters {
+  margin: 12px 0;
+}
+.pre {
+  overflow-wrap: anywhere;
+}
+.timeline-card h3 {
+  margin-top: 8px;
 }

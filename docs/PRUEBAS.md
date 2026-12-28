@@ -12,3 +12,8 @@ Pendientes de validación externa o ampliada siguen la actualización entre vers
 ## 2.1.0
 
 Prueba de escritorio con datos ficticios, adjunto PNG, exportación cifrada por caso, apertura de la carpeta en modo de consulta y generación de PDF en ambos extremos. Comprobar en un segundo equipo autorizado antes de la distribución operativa.
+
+## Versión 2.3
+
+El flujo de escritorio cubre categoría personalizada, indicadores, conversión, imágenes desde el alta y el detalle, informe individual y expediente cifrado. Ejecutar node desktop/test/seguimiento.cjs después de compilar para validar los dos módulos, solicitudes, respuestas, alertas, cierres y exportación PDF con datos aislados. Las pruebas de almacenamiento incluyen reapertura y rechazo del cierre con activos pendientes.
+Se verificó la instalación 2.3.0 sobre 2.1.0. En dos perfiles temporales del mismo PC se comprobó el rechazo de una contraseña de intercambio incorrecta, la descarga y comparación byte por byte de dos imágenes y la conservación íntegra de un evento propio del receptor. Se revisaron las diez páginas de cuatro PDF de prueba. Queda pendiente validar el traspaso entre equipos físicos distintos.

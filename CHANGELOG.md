@@ -1,3 +1,7 @@
+# 2.3.0
+
+Seguimiento de vulnerabilidades por activo, avisos de antigüedad, revisiones y comunicaciones. Formularios guiados, categoría personalizada, indicadores de compromiso, imágenes identificadas y anexos PDF. Menú en púrpura institucional.
+
 # 2.1.0
 
 Expedientes cifrados por registro, consulta sin restaurar bases, descarga de originales y PDF con anexos visuales y trazabilidad de pruebas.

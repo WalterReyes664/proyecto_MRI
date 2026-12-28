@@ -34,7 +34,15 @@ function evidencePath(store, id) {
   if (!uuid.test(id)) fail(400, "Identificador de evidencia inválido.");
   return path.join(store.dir, "evidence", id + ".bin");
 }
-function addEvidence(store, user, recordId, file, description = "") {
+function addEvidence(
+  store,
+  user,
+  recordId,
+  file,
+  description = "",
+  info = {},
+  batch = null,
+) {
   store.authorize(user, "evidencias", true);
   const row = store.db
     .prepare("SELECT kind FROM records WHERE id=? AND deleted=0")
@@ -51,10 +59,18 @@ function addEvidence(store, user, recordId, file, description = "") {
     );
   if (typeof description !== "string" || description.length > 2000)
     fail(400, "Descripción demasiado extensa.");
-  const bytes = fs.readFileSync(file),
-    id = crypto.randomUUID(),
+  const label = String(info.label || "").trim(),
+    proofType = String(info.proofType || "").trim();
+  if (label.length > 120 || proofType.length > 80)
+    fail(400, "Nombre o tipo de prueba demasiado largo.");
+  const bytes = fs.readFileSync(file);
+  if (info.digest && sha(bytes) !== info.digest)
+    fail(409, "El archivo cambió desde la selección. Vuelva a adjuntarlo.");
+  const id = crypto.randomUUID(),
     meta = {
       name: path.basename(file),
+      label,
+      proofType,
       size: bytes.length,
       type: extension.slice(1).toUpperCase(),
       sha256: sha(bytes),
@@ -66,7 +82,7 @@ function addEvidence(store, user, recordId, file, description = "") {
     flag: "wx",
   });
   try {
-    store.tx(() => {
+    const persist = () => {
       store.db
         .prepare("INSERT INTO evidence VALUES(?,?,?,?,?)")
         .run(
@@ -94,7 +110,11 @@ function addEvidence(store, user, recordId, file, description = "") {
           "Evidencia incorporada",
           meta.name + " · Registro " + r.code,
         );
-    });
+    };
+    if (batch) {
+      persist();
+      batch.push(target);
+    } else store.tx(persist);
   } catch (e) {
     fs.unlinkSync(target);
     throw e;
