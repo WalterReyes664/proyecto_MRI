@@ -2,7 +2,14 @@
 
 Aplicación de escritorio para Windows x64. Las cuentas, registros y evidencias de cada perfil funcionan sin Internet. El instalador y la edición portátil usan la misma ubicación de datos cuando se ejecutan con el mismo usuario de Windows.
 
-## Descargar para Windows x64
+## Instalar desde Code → Download ZIP
+
+1. En Windows x64, haga clic derecho sobre el ZIP y seleccione **Extraer todo**.
+2. Abra la carpeta extraída. Junto al README encontrará **Instalar Registro MRI.exe** y la carpeta **instalacion**. Manténgalos juntos.
+3. Si actualiza, cree un respaldo y cierre Registro MRI. Haga doble clic en **Instalar Registro MRI.exe**. El programa verifica los datos incluidos y abre el asistente sin descargar nada. Requiere .NET Framework 4.5 o posterior.
+4. Abra **Registro MRI** desde Inicio. En un equipo corporativo, si Windows bloquea el ejecutable sin firma, solicite validación a TI.
+
+## Descarga directa sin ZIP
 
 | Archivo | Para qué sirve |
 | --- | --- |
@@ -10,9 +17,11 @@ Aplicación de escritorio para Windows x64. Las cuentas, registros y evidencias 
 | [RegistroMRI-Portable.exe](../../../releases/download/v2.4.0/RegistroMRI-Portable.exe) | Ejecutar sin instalar |
 | [SHA256SUMS.txt](../../../releases/download/v2.4.0/SHA256SUMS.txt) | Verificar la integridad de las descargas |
 
-En GitHub también puede abrir **Releases → Registro MRI 2.4.0 → Assets**. Descargue solo una de las dos ediciones. **Code → Download ZIP** y **Source code** contienen los archivos de desarrollo y no incluyen los ejecutables.
+En GitHub también puede abrir **Releases → Registro MRI 2.4.0 → Assets**. Descargue solo una de las dos ediciones.
 
 ## Instalar o actualizar
+
+Si ya instaló desde el ZIP, continúe en el paso 4.
 
 1. Obtenga RegistroMRI-Setup.exe y SHA256SUMS.txt de la distribución autorizada. Si ya tiene una versión anterior, cree primero un respaldo desde Configuración y cierre la aplicación.
 2. Compare la huella SHA-256 del instalador con la publicada por el canal autorizado. En PowerShell, desde la carpeta de entrega, ejecute `Get-FileHash .\RegistroMRI-Setup.exe -Algorithm SHA256`. Si la huella difiere o Windows bloquea el archivo, solicite validación a TI.

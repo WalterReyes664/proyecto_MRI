@@ -5,6 +5,7 @@ dist/
 artifacts/
 release/
 *.exe
+!/Instalar Registro MRI.exe
 *.blockmap
 *.sqlite*
 *.db

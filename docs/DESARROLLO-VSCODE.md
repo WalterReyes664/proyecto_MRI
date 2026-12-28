@@ -39,3 +39,7 @@ git push origin HEAD
 Para archivos nuevos use `git add -- ruta-del-archivo` y compruebe lo preparado. Evite incluir bases, contraseñas, registros, evidencias, respaldos, informes o datos personales. Si el remoto tiene otro nombre, sustituya origin por el destino verificado. No fuerce el envío.
 
 Para distribuir una nueva versión, compruebe las pruebas y los hashes, cree la etiqueta de versión en el commit validado y use **Releases → Draft a new release**. Adjunte ambos ejecutables y SHA256SUMS.txt, publique y pruebe las descargas. Actualice los enlaces de esta guía al cambiar de versión.
+
+## Preparar el ZIP de GitHub
+
+Después de generar y validar el instalador en Windows x64, ejecute `node scripts/package-zip.cjs`. El script usa el compilador de .NET Framework, genera el ejecutable de la raíz y distribuye los datos en partes de 40 MiB. Compruebe que no queden partes de versiones anteriores. Incluya el ejecutable y la carpeta instalacion juntos en el commit. Pruebe el ZIP extraído con `Start-Process ".\Instalar Registro MRI.exe" -ArgumentList "--verificar" -Wait -PassThru`. El código de salida 0 confirma la huella del instalador sin instalarlo. Los ZIP de etiquetas anteriores conservan su contenido original.
