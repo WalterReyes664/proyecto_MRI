@@ -17,7 +17,8 @@ export class LocalAppComponent implements OnInit {
   user: any = null;
   initialized = true;
   authMode = "login";
-  username = "walter.reyes";
+  username = "";
+  displayName = "";
   password = "";
   repeat = "";
   recoveryCode = "";
@@ -199,6 +200,8 @@ export class LocalAppComponent implements OnInit {
     this.bridge.onSessionEnded(() =>
       this.zone.run(() => {
         this.user = null;
+        this.username = "";
+        this.showPassword = false;
         this.edit = null;
         this.detail = null;
         (
@@ -262,9 +265,17 @@ export class LocalAppComponent implements OnInit {
           throw new Error("Las contraseñas no coinciden.");
         const r = await this.call(
           this.authMode === "setup" ? "setup" : "recover",
-          { password: this.password, code: this.recoveryCode },
+          {
+            username: this.username.trim(),
+            name: this.displayName.trim(),
+            password: this.password,
+            code: this.recoveryCode,
+          },
         );
         this.recovery = r.recovery;
+        this.username = this.authMode === "setup" ? this.username.trim() : "";
+        this.displayName = "";
+        this.showPassword = false;
         this.password = "";
         this.repeat = "";
         this.recoveryCode = "";

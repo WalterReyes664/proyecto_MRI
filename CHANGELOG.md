@@ -1,3 +1,7 @@
+# 2.4.0
+
+Alta de administrador sin nombres ni credenciales predefinidas. Recuperación vinculada al ID de la cuenta. Distribución de Windows desde Releases.
+
 # 2.3.0
 
 Seguimiento de vulnerabilidades por activo, avisos de antigüedad, revisiones y comunicaciones. Formularios guiados, categoría personalizada, indicadores de compromiso, imágenes identificadas y anexos PDF. Menú en púrpura institucional.

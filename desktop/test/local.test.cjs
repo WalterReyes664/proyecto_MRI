@@ -15,9 +15,19 @@ test("Ciclo local, permisos, integridad, recuperación y traslado", async (t) =>
     dir = path.join(root, "data");
   let db = new Store(dir, key);
   t.after(() => db.close());
-  const { recovery } = await db.setup(secret);
-  await assert.rejects(db.setup(secret));
-  const u = await db.login("walter.reyes", secret);
+  await assert.rejects(db.setup(secret, " ", ""));
+  const { recovery } = await db.setup(
+    secret,
+    "admin.prueba",
+    "Cuenta de prueba",
+  );
+  const admin = await db.login("admin.prueba", secret);
+  db.db.prepare("DELETE FROM settings WHERE key='recoveryOwner'").run();
+  assert.equal(db.recoveryOwner(), admin.id);
+  await db.saveUser(admin, { ...admin, username: "cuenta.local" });
+  await assert.rejects(db.login("admin.prueba", secret));
+  await assert.rejects(db.setup(secret, "otro.usuario", ""));
+  const u = await db.login("cuenta.local", secret);
   assert.equal(db.dashboard(u).metrics.deteccion.hours, null);
   const data = {
     titulo: "Caso de prueba",
@@ -152,9 +162,9 @@ test("Ciclo local, permisos, integridad, recuperación y traslado", async (t) =>
   );
   await db.recover(recovery, pwd);
   await assert.rejects(db.recover(recovery, secret));
-  await db.login("walter.reyes", pwd);
+  await db.login("cuenta.local", pwd);
   assert.ok(
-    !JSON.stringify(db.auditList(await db.login("walter.reyes", pwd))).includes(
+    !JSON.stringify(db.auditList(await db.login("cuenta.local", pwd))).includes(
       pwd,
     ),
   );

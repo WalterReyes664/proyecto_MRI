@@ -211,7 +211,32 @@ class Store {
   initialized() {
     return !!this.db.prepare("SELECT id FROM users LIMIT 1").get();
   }
-  async setup(password) {
+  recoveryOwner() {
+    const id =
+      this.setting("recoveryOwner", null) ||
+      this.db
+        .prepare(
+          "SELECT user_id FROM audit WHERE action='CONFIGURACION_INICIAL' ORDER BY id LIMIT 1",
+        )
+        .get()?.user_id;
+    if (!id || this.user(id)?.role !== "ADMIN")
+      fail(409, "No se encontró al administrador de recuperación.");
+    return id;
+  }
+  async setup(password, username, name) {
+    if (
+      typeof username !== "string" ||
+      !/^[a-zA-Z0-9._-]{3,80}$/.test(username.trim())
+    )
+      fail(
+        400,
+        "El usuario debe tener de 3 a 80 caracteres. Use letras sin tilde, números, punto, guion o guion bajo.",
+      );
+    username = username.trim();
+    if (typeof name !== "string" || name.trim().length > 200)
+      fail(400, "Nombre para mostrar inválido.");
+    name = name.trim() || username;
+
     if (this.initialized())
       fail(409, "La configuración inicial ya fue completada.");
     const hash = await passwordHash(password),
@@ -223,17 +248,12 @@ class Store {
         .prepare(
           "INSERT INTO users(id,username,name,hash,role) VALUES(?,?,?,?,?)",
         )
-        .run(
-          id,
-          "walter.reyes",
-          this.pack("Walter Reyes", "user:" + id),
-          hash,
-          "ADMIN",
-        );
+        .run(id, username, this.pack(name, "user:" + id), hash, "ADMIN");
       this.setSetting(
         "recoveryHash",
         crypto.createHash("sha256").update(recovery).digest("hex"),
       );
+      this.setSetting("recoveryOwner", id);
       this.audit({ id }, "CONFIGURACION_INICIAL");
     });
     return { recovery };
@@ -317,9 +337,9 @@ class Store {
     this.tx(() => {
       this.db
         .prepare(
-          "UPDATE users SET hash=?,active=1,failed=0,locked_until=0,must_change=0,version=version+1 WHERE username='walter.reyes'",
+          "UPDATE users SET hash=?,active=1,failed=0,locked_until=0,must_change=0,version=version+1 WHERE id=?",
         )
-        .run(hash);
+        .run(hash, this.recoveryOwner());
       this.setSetting(
         "recoveryHash",
         crypto.createHash("sha256").update(replacement).digest("hex"),
@@ -360,10 +380,9 @@ class Store {
     const old = input.id ? this.user(input.id) : null;
     if (input.id && !old) fail(404, "Usuario inexistente.");
     if (
-      old?.username === "walter.reyes" &&
-      (!input.active ||
-        input.role !== "ADMIN" ||
-        input.username !== "walter.reyes")
+      old &&
+      old.id === this.recoveryOwner() &&
+      (!input.active || input.role !== "ADMIN")
     )
       fail(
         400,

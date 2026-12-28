@@ -1,6 +1,6 @@
 {
   "name": "registro-mri-frontend",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Frontend Angular para Registro MRI - FEMSA Salud - MRI",
   "scripts": {
     "ng": "ng",

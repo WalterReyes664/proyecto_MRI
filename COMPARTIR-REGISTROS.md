@@ -1,8 +1,8 @@
-# Registro MRI 2.1 · Uso local e intercambio de expedientes
+# Registro MRI 2.4 · Uso local e intercambio de expedientes
 
 ## Abrir en este PC
 
-Busque Registro MRI en Inicio. Para instalar en otro equipo aprobado utilice RegistroMRI-Setup.exe. Cada instalación usa sus propias cuentas. La persona que recibe la copia debe configurar una contraseña propia en su primer inicio. El identificador inicial de administrador es walter.reyes en un perfil nuevo. En Usuarios puede crear cuentas nominales de Consulta / Auditor.
+Busque Registro MRI en Inicio. Para instalar en otro equipo aprobado utilice RegistroMRI-Setup.exe. Cada instalación usa sus propias cuentas. La persona que recibe la copia debe configurar una contraseña propia en su primer inicio. Elija un usuario propio para administrar la instalación. En Usuarios puede crear cuentas nominales de Consulta / Auditor.
 
 ## Enviar un expediente
 
@@ -15,7 +15,7 @@ Busque Registro MRI en Inicio. Para instalar en otro equipo aprobado utilice Reg
 ## Recibir en otro equipo
 
 1. Copie la carpeta MRI recibida a una ubicación local autorizada. Puede quedar en cualquier carpeta legible. Debe contener Registro.mri y LEEME.txt.
-2. Abra la versión 2.1 o compatible e ingrese con su acceso local. En Reportes escriba la contraseña de intercambio y pulse Abrir carpeta recibida. Seleccione la carpeta que contiene Registro.mri.
+2. Abra la versión 2.4 o compatible e ingrese con su acceso local. En Reportes escriba la contraseña de intercambio y pulse Abrir carpeta recibida. Seleccione la carpeta que contiene Registro.mri.
 3. Consulte los campos, los vínculos y las pruebas verificadas. Puede guardar el PDF y los archivos originales por separado. Las copias exportadas quedan legibles. Cierre el expediente al terminar.
 
 La consulta no sustituye ni combina las bases locales. No comparta la carpeta data, las cuentas, el código de recuperación ni el respaldo administrativo .mribak. El respaldo es para restaurar una instalación completa y puede reemplazar sus registros. La carpeta de consulta excluye las cuentas, hashes de inicio, claves del perfil y registros ajenos al caso. Incluye los nombres de responsables y autores del expediente.
@@ -24,4 +24,4 @@ La consulta no sustituye ni combina las bases locales. No comparta la carpeta da
 
 En el detalle pulse Informe PDF. El PDF individual recoge los campos con datos, identifica los archivos por nombre, tamaño, autor, fecha y SHA-256 e incorpora las imágenes compatibles como anexos. Los adjuntos no visuales se enumeran y se recuperan en su formato original desde la carpeta cifrada. El límite de adjuntos por expediente compartido es 125 MB en total y 25 MB por archivo. Evite abrir archivos no confiables.
 
-Los datos activos están en %LOCALAPPDATA%\RegistroMRI\data. No necesitan estar junto al instalador. El acceso directo del Escritorio apunta a la carpeta local C:\Users\walte\Desktop\ProyectoMRIFEMSA.
+Los datos activos están en %LOCALAPPDATA%\RegistroMRI\data. No necesitan estar junto al instalador.

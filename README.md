@@ -1,13 +1,23 @@
-# Registro MRI 2.3 · FEMSA Salud - MRI
+# Registro MRI 2.4 · FEMSA Salud - MRI
 
 Aplicación de escritorio para Windows x64. Las cuentas, registros y evidencias de cada perfil funcionan sin Internet. El instalador y la edición portátil usan la misma ubicación de datos cuando se ejecutan con el mismo usuario de Windows.
+
+## Descargar para Windows x64
+
+| Archivo | Para qué sirve |
+| --- | --- |
+| [RegistroMRI-Setup.exe](../../releases/download/v2.4.0/RegistroMRI-Setup.exe) | Instalar la aplicación y abrirla desde Inicio |
+| [RegistroMRI-Portable.exe](../../releases/download/v2.4.0/RegistroMRI-Portable.exe) | Ejecutar sin instalar |
+| [SHA256SUMS.txt](../../releases/download/v2.4.0/SHA256SUMS.txt) | Verificar la integridad de las descargas |
+
+En GitHub también puede abrir **Releases → Registro MRI 2.4.0 → Assets**. Descargue solo una de las dos ediciones. **Code → Download ZIP** y **Source code** contienen los archivos de desarrollo y no incluyen los ejecutables.
 
 ## Instalar o actualizar
 
 1. Obtenga RegistroMRI-Setup.exe y SHA256SUMS.txt de la distribución autorizada. Si ya tiene una versión anterior, cree primero un respaldo desde Configuración y cierre la aplicación.
 2. Compare la huella SHA-256 del instalador con la publicada por el canal autorizado. En PowerShell, desde la carpeta de entrega, ejecute `Get-FileHash .\RegistroMRI-Setup.exe -Algorithm SHA256`. Si la huella difiere o Windows bloquea el archivo, solicite validación a TI.
 3. Haga doble clic en RegistroMRI-Setup.exe y siga el asistente. Busque **Registro MRI** en Inicio. Para probar sin instalar, abra RegistroMRI-Portable.exe. Ejecute solo una edición a la vez.
-4. En un perfil nuevo, configure la contraseña privada de **walter.reyes** con al menos 12 caracteres. Guarde fuera del equipo el código de recuperación de un solo uso y confirme que lo guardó. En una actualización, use sus credenciales actuales.
+4. En el primer inicio, escriba un nombre para mostrar si lo desea y elija su propio usuario de 3 a 80 caracteres. Puede usar letras sin tilde, números, punto, guion y guion bajo. Cree una contraseña de al menos 12 caracteres, repítala y pulse **Crear acceso local**. Esta primera cuenta administra la instalación. Guarde el código de recuperación fuera del equipo. En una actualización, ingrese con su cuenta existente.
 5. En **Usuarios**, cree cuentas nominales y asigne el nivel mínimo necesario. Administrador gestiona cuentas, catálogos y respaldos. Analista registra operaciones. Consulta / Auditor tiene acceso de lectura y exportación. Pulse su nombre para cambiar contraseña y cierre sesión al terminar.
 
 ## Registrar un evento o incidente
@@ -51,34 +61,21 @@ npm start
 
 Una vez cerrada la aplicación, ejecute `npm run package:win` para generar el instalador, el portátil y SHA256SUMS.txt. Pruebe el instalador en un perfil aislado antes de distribuirlo. La compilación puede requerir acceso a Internet. [Desarrollo](docs/DESARROLLO-VSCODE.md) · [Pruebas](docs/PRUEBAS.md) · [Seguridad](docs/SEGURIDAD.md).
 
-## Publicar cambios en GitHub después de la aprobación
+## Actualizar el código en GitHub
 
-El destino propuesto es [WalterReyes664/proyecto_MRI](https://github.com/WalterReyes664/proyecto_MRI). Compruebe antes que sea privado, que la cuenta tenga permiso de escritura y que el responsable haya aprobado la versión. El remoto origin de una copia previa puede apuntar a otro repositorio. Use un remoto independiente y compruebe su dirección antes de publicar.
+Para obtener el proyecto, copie su URL desde **Code → HTTPS** y ejecute `git clone URL_COPIADA`. Abra la carpeta clonada en VS Code. Desde una copia clonada, confirme con `git remote -v` que origin corresponde a su repositorio. Revise la rama y las modificaciones antes de subirlas.
 
 ```powershell
 git branch --show-current
 git status --short
-git remote -v
 git diff --check
-git log --oneline -5
-```
-
-Trabaje en `feature/mri-desktop-local-v2`. Revise los cambios y el historial que se publicará. Excluya datos, credenciales, pruebas reales, registros, archivos .env, bases, respaldos, informes y ejecutables. Seleccione solo los archivos de código y documentación aprobados. Revise el contenido preparado antes de confirmar. Si ya hay un commit local con esos cambios, omita la creación de otro.
-
-```powershell
 git add -p
-git diff --cached --stat
 git diff --cached
-git commit -m "Actualizar formularios y evidencias de Registro MRI"
+git commit -m "Actualizar Registro MRI"
+git push --dry-run origin HEAD
+git push origin HEAD
 ```
 
-Para archivos nuevos use `git add -- ruta-del-archivo` antes de revisar. Si el remoto mri-privado aún no existe, agréguelo una sola vez. Si ya existe, verifique su URL. Ejecute el envío únicamente tras la aprobación y las verificaciones anteriores.
+Para archivos nuevos use `git add -- ruta-del-archivo` y compruebe lo preparado. Evite incluir bases, contraseñas, registros, evidencias, respaldos, informes o datos personales. Si el remoto tiene otro nombre, sustituya origin por el destino verificado. No fuerce el envío.
 
-```powershell
-git remote add mri-privado https://github.com/WalterReyes664/proyecto_MRI.git
-git remote get-url mri-privado
-git push --dry-run mri-privado feature/mri-desktop-local-v2
-git push -u mri-privado feature/mri-desktop-local-v2
-```
-
-Si Git rechaza el envío por diferencias de historial, revise la rama remota antes de integrar cambios. No fuerce el envío ni sobrescriba main. Para descargar el código una vez publicada la rama, utilice `git clone --single-branch --branch feature/mri-desktop-local-v2 https://github.com/WalterReyes664/proyecto_MRI.git`. Los instaladores se distribuyen por un canal autorizado independiente.
+Para distribuir una nueva versión, compruebe las pruebas y los hashes, cree la etiqueta de versión en el commit validado y use **Releases → Draft a new release**. Adjunte ambos ejecutables y SHA256SUMS.txt, publique y pruebe las descargas. Actualice los enlaces de esta guía al cambiar de versión.

@@ -17,3 +17,7 @@ Prueba de escritorio con datos ficticios, adjunto PNG, exportación cifrada por 
 
 El flujo de escritorio cubre categoría personalizada, indicadores, conversión, imágenes desde el alta y el detalle, informe individual y expediente cifrado. Ejecutar node desktop/test/seguimiento.cjs después de compilar para validar los dos módulos, solicitudes, respuestas, alertas, cierres y exportación PDF con datos aislados. Las pruebas de almacenamiento incluyen reapertura y rechazo del cierre con activos pendientes.
 Se verificó la instalación 2.3.0 sobre 2.1.0. En dos perfiles temporales del mismo PC se comprobó el rechazo de una contraseña de intercambio incorrecta, la descarga y comparación byte por byte de dos imágenes y la conservación íntegra de un evento propio del receptor. Se revisaron las diez páginas de cuatro PDF de prueba. Queda pendiente validar el traspaso entre equipos físicos distintos.
+
+## 2.4.0
+
+Las pruebas crean dos perfiles con nombres de usuario diferentes. Se valida el rechazo de un usuario vacío, el cambio de nombre del administrador y su recuperación usando el identificador del alta original.

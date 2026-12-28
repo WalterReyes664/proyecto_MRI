@@ -130,7 +130,8 @@ async function handle(action, arg = {}) {
     fail(400, "Solicitud inválida.");
   if (action === "status")
     return { initialized: store.initialized(), version: app.getVersion() };
-  if (action === "setup") return store.setup(arg.password);
+  if (action === "setup")
+    return store.setup(arg.password, arg.username, arg.name ?? "");
   if (action === "login") {
     user = null;
     const logged = await store.login(arg.username, arg.password);

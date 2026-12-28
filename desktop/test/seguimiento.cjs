@@ -34,6 +34,7 @@ fs.mkdirSync(out, { recursive: true });
   const field = (k) => p.locator(".editor [name=" + k + "]");
   try {
     await p.context().setOffline(true);
+    await p.fill("[name=username]", "gestion.local");
     await p.fill("[name=password]", password);
     assert(
       fs.existsSync(

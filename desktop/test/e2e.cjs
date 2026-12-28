@@ -25,6 +25,11 @@ fs.mkdirSync(out, { recursive: true });
       await p.locator("[name=password]").waitFor();
       const btn = (t) =>
         p.getByRole("button", { name: t, exact: true }).first().click();
+      assert.equal(await p.inputValue("[name=username]"), "");
+      await p.fill(
+        "[name=username]",
+        cycle === 2 ? "receptor.local" : "emisor.local",
+      );
       if (cycle !== 1) {
         await p.screenshot({ path: out + "/inicio.png" });
         await p.fill("[name=password]", password);
